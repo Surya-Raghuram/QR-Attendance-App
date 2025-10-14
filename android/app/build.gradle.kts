@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.qrattendanceapp"
+    namespace = "com.example.qr_attendance_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.qr_attendance_app"
-        minSdk = 23  // Fixed: use assignment operator =, not function call
+        minSdk = flutter.minSdkVersion  // Fixed: use assignment operator =, not function call
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

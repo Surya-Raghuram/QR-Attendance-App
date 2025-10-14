@@ -18,13 +18,17 @@ class AuthService extends ChangeNotifier {
   Future<void> getCurrentUser() async {
     final user = _auth.currentUser;
     if (user != null) {
+      await user.reload(); // Important for Web
       final doc = await _firestore.collection('users').doc(user.uid).get();
       if (doc.exists) {
         _currentUser = UserModel.fromMap(doc.data()!);
         notifyListeners();
+      } else {
+        print("No user document found in Firestore for uid: ${user.uid}");
       }
     }
   }
+
 
   Future<UserModel?> signInWithEmailAndPassword(String email, String password) async {
     try {
@@ -37,6 +41,7 @@ class AuthService extends ChangeNotifier {
       );
 
       if (result.user != null) {
+        await result.user!.reload(); // Web fix
         await getCurrentUser();
         return _currentUser;
       }
@@ -67,6 +72,7 @@ class AuthService extends ChangeNotifier {
       );
 
       if (result.user != null) {
+        await result.user!.reload(); // Web fix
         UserModel newUser = UserModel(
           uid: result.user!.uid,
           email: email,
@@ -76,21 +82,27 @@ class AuthService extends ChangeNotifier {
           classIds: [],
         );
 
-        await _firestore.collection('users').doc(result.user!.uid).set(newUser.toMap());
+        try {
+          await _firestore.collection('users').doc(result.user!.uid).set(newUser.toMap());
+        } catch (e) {
+          print('Firestore write failed: $e');
+          rethrow;
+        }
 
         _currentUser = newUser;
         notifyListeners();
         return newUser;
       }
       return null;
-    } catch (e) {
-      print('Registration error: $e');
+    } on FirebaseAuthException catch (e) {
+      print('FirebaseAuth error: ${e.code} - ${e.message}');
       rethrow;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
 
   Future<void> signOut() async {
     try {

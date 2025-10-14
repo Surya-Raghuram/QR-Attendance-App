@@ -1,7 +1,7 @@
-import 'dart:async'; // Added import
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../services/auth_service.dart';
 import '../../services/attendance_service.dart';
 
@@ -9,20 +9,37 @@ class QRScannerScreen extends StatefulWidget {
   const QRScannerScreen({super.key});
 
   @override
-  _QRScannerScreenState createState() => _QRScannerScreenState();
+  State<QRScannerScreen> createState() => _QRScannerScreenState();
 }
 
 class _QRScannerScreenState extends State<QRScannerScreen> {
-  final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
+  final MobileScannerController controller = MobileScannerController();
   bool _isProcessing = false;
-  StreamSubscription? _scanSubscription; // Added StreamSubscription field
+  StreamSubscription<Object?>? _scanSubscription;
 
   @override
   void dispose() {
-    _scanSubscription?.cancel(); // Cancelled subscription
-    controller?.dispose();
+    _scanSubscription?.cancel();
+    controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _scanSubscription = controller.barcodes.listen((capture) async {
+      if (_isProcessing) return;
+
+      final List<Barcode> barcodes = capture.barcodes;
+      for (final barcode in barcodes) {
+        final String? code = barcode.rawValue;
+        if (code != null) {
+          setState(() => _isProcessing = true);
+          await _handleQRCodeScanned(code);
+          setState(() => _isProcessing = false);
+        }
+      }
+    });
   }
 
   @override
@@ -30,16 +47,9 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          QRView(
-            key: qrKey,
-            onQRViewCreated: _onQRViewCreated,
-            overlay: QrScannerOverlayShape(
-              borderColor: Theme.of(context).primaryColor,
-              borderRadius: 10,
-              borderLength: 30,
-              borderWidth: 10,
-              cutOutSize: 250,
-            ),
+          MobileScanner(
+            controller: controller,
+            fit: BoxFit.cover,
           ),
           Positioned(
             top: MediaQuery.of(context).padding.top + 16,
@@ -81,18 +91,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             child: Center(
               child: FloatingActionButton(
                 onPressed: () async {
-                  await controller?.toggleFlash();
-                  setState(() {});
+                  await controller.toggleTorch();
+                  setState(() {}); // just refresh icon
                 },
                 backgroundColor: Colors.black54,
-                child: FutureBuilder<bool?>(
-                  future: controller?.getFlashStatus(),
-                  builder: (context, snapshot) {
-                    return Icon(
-                      snapshot.data == true ? Icons.flash_off : Icons.flash_on,
-                      color: Colors.white,
-                    );
-                  },
+                child: Icon(
+                  Icons.flash_on, // optional: always show flash_on
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -121,29 +126,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     );
   }
 
-  void _onQRViewCreated(QRViewController controller) {
-    this.controller = controller;
-    _scanSubscription = controller.scannedDataStream.listen((scanData) async { // Assigned to _scanSubscription
-      if (!_isProcessing && scanData.code != null) {
-        setState(() {
-          _isProcessing = true;
-        });
-
-        await controller.pauseCamera();
-        await _handleQRCodeScanned(scanData.code!);
-
-        setState(() {
-          _isProcessing = false;
-        });
-
-        await controller.resumeCamera();
-      }
-    });
-  }
-
   Future<void> _handleQRCodeScanned(String qrCode) async {
     try {
-      // QR code format: "attendance:{classId}"
       if (!qrCode.startsWith('attendance:')) {
         throw Exception('Invalid QR code format');
       }
@@ -169,14 +153,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Row(
-          children: [
-            Icon(
-              Icons.check_circle,
-              color: Colors.green,
-              size: 32,
-            ),
-            const SizedBox(width: 12),
-            const Text('Success!'),
+          children: const [
+            Icon(Icons.check_circle, color: Colors.green, size: 32),
+            SizedBox(width: 12),
+            Text('Success!'),
           ],
         ),
         content: const Text('Your attendance has been marked successfully.'),
@@ -196,14 +176,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Row(
-          children: [
-            Icon(
-              Icons.error,
-              color: Colors.red,
-              size: 32,
-            ),
-            const SizedBox(width: 12),
-            const Text('Error'),
+          children: const [
+            Icon(Icons.error, color: Colors.red, size: 32),
+            SizedBox(width: 12),
+            Text('Error'),
           ],
         ),
         content: Text(error),

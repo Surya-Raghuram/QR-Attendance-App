@@ -5,10 +5,13 @@ import 'services/auth_service.dart';
 import 'services/attendance_service.dart';
 import 'screens/auth_wrapper.dart';
 import 'utils/theme.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(MyApp());
 }
 

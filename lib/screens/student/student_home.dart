@@ -70,8 +70,8 @@ class _StudentHomeState extends State<StudentHome> {
                   MaterialPageRoute(builder: (context) => JoinClassScreen()),
                 );
               },
-              child: const Icon(Icons.add),
               tooltip: 'Join Class',
+              child: const Icon(Icons.add),
             )
           : null,
     );

@@ -1,4 +1,4 @@
-package com.example.qrattendanceapp
+package com.example.qr_attendance_app
 
 import io.flutter.embedding.android.FlutterActivity
 

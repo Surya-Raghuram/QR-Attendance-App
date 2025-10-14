@@ -5,26 +5,26 @@ A Flutter-based mobile application for QR code attendance management with Fireba
 ## Features
 
 ### For Students
-- 📱 Register and login with email/password
-- 🔍 Join classes using class codes
-- 📷 Scan QR codes to mark attendance
-- 📊 View personal attendance history
-- 🚫 Prevent duplicate attendance marking per day
+-  Register and login with email/password
+-  Join classes using class codes
+-  Scan QR codes to mark attendance
+-  View personal attendance history
+-  Prevent duplicate attendance marking per day
 
 ### For Teachers
-- 👨‍🏫 Create and manage classes
-- 🎯 Generate unique QR codes for each class
-- 📋 View and manage attendance records
-- ✏️ Update attendance status (Present/Late/Absent)
-- 📅 Filter attendance by date
-- 📊 View attendance history for each of their classes.
+-  Create and manage classes
+-  Generate unique QR codes for each class
+-  View and manage attendance records
+-  Update attendance status (Present/Late/Absent)
+-  Filter attendance by date
+-  View attendance history for each of their classes.
 
 ## Tech Stack
 
 - **Frontend:** Flutter 
 - **Backend:** Firebase (Firestore, Authentication)
 - **QR Code Generation:** `qr_flutter`
-- **QR Code Scanning:** `qr_code_scanner`
+- **QR Code Scanning:** `mobile_scanner`
 - **State Management:** `Provider`
 
 ## Project Structure
@@ -56,24 +56,6 @@ lib/
     └── theme.dart           # App theme configuration
 ```
 
-## Firebase Setup
-
-### 1. Create Firebase Project
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Create a new project
-3. Enable Authentication and Firestore Database
-
-### 2. Configure Authentication
-- Enable Email/Password authentication in Firebase Console
-
-### 3. Configure Firestore Database
-- Create a Firestore database and follow the next steps for futher configuration.
-
-### 4. Add Firebase Configuration
-1. Download `google-services.json` for Android and place in `android/app/`
-2. Download `GoogleService-Info.plist` for iOS and place in `ios/Runner/`
-3. Update `lib/firebase_options.dart` with your Firebase project configuration
-
 ## Installation & Setup
 
 ### Prerequisites
@@ -94,11 +76,30 @@ cd qr_attendance_app
 flutter pub get
 ```
 
-3. **Configure Firebase**
+
+3. **Firebase Setup**
+---
+### 1. Create Firebase Project
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Create a new project
+3. Enable Authentication and Firestore Database
+
+### 2. Configure Authentication
+- Enable Email/Password authentication in Firebase Console
+
+### 3. Configure Firestore Database
+- Create a Firestore database and follow the next steps for futher configuration.
+
+### 4. Add Firebase Configuration
+1. Download `google-services.json` for Android and place in `android/app/`
+2. Download `GoogleService-Info.plist` for iOS and place in `ios/Runner/`
+3. Update `lib/firebase_options.dart` with your Firebase project configuration
+
+4. **Configure Firebase**
 - Follow the Firebase setup instructions above
 - Update `firebase_options.dart` with your project details from the `google-services.json`.
 
-4. **Run the app**
+5. **Run the app**
 ```bash
 flutter run
 ```
@@ -136,7 +137,7 @@ flutter run
 - Firestore security rules to protect data
 - Input validation on all forms
 
-## Database Schema
+## Database Schema(Firestore)
 
 ### Users Collection
 ```javascript
